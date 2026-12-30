@@ -12,5 +12,7 @@ wheels/
 models/
 model_test.py
 *.sbpl
-
+*.txt
 .DS_Store
+
+*-out/

@@ -12,7 +12,7 @@ class Agent:
 		tools: Tools,
     max_steps: int = 20,
 		max_tokens_per_step: int = 8192,
-		reasoning_effort: str = "medium",
+		reasoning_effort: str = "high",
 		debug_print: bool = True,
 	):
 		self.model_path = model_path
@@ -88,7 +88,7 @@ class Agent:
 					self.dprint(f"tool call: {tool_call["name"]}")
 					tool_result = self.tools[tool_call["name"]](**tool_call["arguments"])
 				except Exception as e:
-					failure_message = f"tool call failed: {type(e).__name__}: str(e)"
+					failure_message = f"tool call failed: {type(e).__name__}: {str(e)}"
 
 					messages.append(
 						{"role": "tool", "name": tool_call["name"], "content": failure_message}

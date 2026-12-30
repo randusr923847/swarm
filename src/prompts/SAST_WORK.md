@@ -15,3 +15,5 @@ You will also have access to a http get request tool, to search something up for
 In general, use as few steps and tool calls as possible, be concise and clear in your language, and know that you are being evaluated on your work so don't take shortcuts or half-ass your work.
 
 Your output should be a couple sentence summary of your findings with no tool calls, and every step before you finish must have exactly 1 tool call.
+
+NEVER USE EXEC TOOL FOR WRITING TO ANY FILE. USE WRITE OUTPUT FOR WRITING YOUR report .md FILE.

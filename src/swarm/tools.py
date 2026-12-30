@@ -99,7 +99,10 @@ class Tools:
 			file_name: The name of the file you are creating
 			content: The content to be placed in the new file
 		"""
-		return str(self.get_file(file_name).write_text(content, mode="x"))
+		with self.get_file(file_name).open("x") as f:
+			ret = f.write(content)
+
+		return str(ret)
 
 	def append_to_output_file(self, file_name: str, addition: str) -> str:
 		"""
@@ -110,7 +113,10 @@ class Tools:
 			file_name: The name of the file you are appending to
 			addition: The content to add to the end of the file
 		"""
-		return str(self.get_file(file_name).write_text(content, mode="a"))
+		with self.get_file(file_name).open("a") as f:
+			ret = f.write(content)
+
+		return str(ret)
 
 	def edit_output_file(self, file_name: str, old_text: str, new_text: str) -> str:
 		"""
@@ -128,7 +134,10 @@ class Tools:
 		new_content = old_content.replace(old_text, new_text)
 
 		temp = file_path.with_name(file_path.name + ".tmp")
-		temp.write_text(new_content, mode="x")
+
+		with temp.open("x") as f:
+			f.write(new_content)
+
 		temp.replace(file_path)
 
 		return str(not temp.exists())
