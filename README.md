@@ -10,7 +10,7 @@ A simple SAST agent tool which runs local models on Mac (using MLX) to identify 
 
 ## Agent tools
 - Sandboxed read-only execution tool for the inspection path, where the source code being checked lives
-- RW tools for an output path where, where reports are outputted
+- RW tools for an output path, where reports are outputted
 - HTTP GET request tool to make searches
 
 ## Quickstart
