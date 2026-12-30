@@ -1,10 +1,23 @@
 from tools import Tools
 from agent import Agent
+import json
+import sys
+from pathlib import Path
+
+def fill_prompt_with_app_env(
+	prompt_path,
+	app_env_path,
+):
+	content = Path(prompt_path).read_text()
+	app_env = Path(app_env_path).read_text()
+
+	return content.replace("{{-app-env-details-}}", app_env)
 
 def run(
 	model
 	planner_prompt, 
-	worker_prompt
+	worker_prompt,
+	summarize_prompt,
 	inspection_path,
 	output_path
 ):
@@ -12,17 +25,33 @@ def run(
 
 	# planner
 	planner = Agent(model, planner_prompt, tools, max_steps=5000)
-	planner.run_task("begin planning")
+	results = planner.run_task("plan the pentest")
 
-	potential_vulns = []
+	potential_vulns = json.loads(results)
 
 	# workers
-	for potential_vuln in potential_vulns:
+	for vuln_name, vuln_desc in potential_vulns.items():
 			worker = Agent(model, worker_prompt, tools, max_steps=2000)
-			worker.run_task(potential_vuln)
+			worker.run_task(f"Investigate potential vulnerability, with id: {vuln_name}:\n{vuln_desc}")
 
 	# summarize
-	# tbd
+	summarizer = Agent(model, summarize_prompt, tools, max_steps=3000)
+	report = summarizer.run_task("summarize the findings and output a concise vulnerability report")
 
 if __name__ == "__main__":
-	run()	
+	APP_ENV_PATH = sys.argv[3]
+	MODEL = "models/Muse-Glimmer-1.5-30B-Uncensored-MLX-8bit"
+	PLAN_PT = fill_prompt_with_app_env("prompts/SAST_PLAN.md", APP_ENV_PATH)
+	WORK_PT = fill_prompt_with_app_env("prompts/SAST_WORK.md", APP_ENV_PATH)
+	SUMM_PT = fill_prompt_with_app_env("prompts/SAST_SUMM.md", APP_ENV_PATH)
+	INSPECT_PATH = sys.argv[1]
+	OUTPUT_PATH = sys.argv[2]
+
+	run(
+		MODEL,
+		PLAN_PT,
+		WORK_PT,
+		SUMM_PT,
+		INSPECT_PATH,
+		OUTPUT_PATH
+	)	

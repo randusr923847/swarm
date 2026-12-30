@@ -115,4 +115,4 @@ if __name__ == "__main__":
 						tools
 					)
 
-	print(agent.run_task("List the items in base directory."))
+	agent.run_task("List the items in base directory.")
