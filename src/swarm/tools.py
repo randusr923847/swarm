@@ -54,8 +54,15 @@ class Tools:
 		exec_max_mem = 512 << 20,
 		exec_max_nproc = 64
 	):
-		self.inspection_path = os.path.realpath(inspection_path)
-		self.output_path = os.path.realpath(output_path)
+		if inspection_path:
+			self.inspection_path = os.path.realpath(inspection_path)
+		else:
+			self.inspection_path = None
+		
+		if output_path:
+			self.output_path = os.path.realpath(output_path)
+		else:
+			self.output_path = None
 
 		self.exec_timeout = exec_timeout
 		self.exec_max_cpu = exec_max_cpu
@@ -75,6 +82,9 @@ class Tools:
 		return str(float(a) * float(b))
 
 	def get_file(self, file_name: str) -> Path:
+		if not self.output_path:
+			raise RuntimeError("This tool was not given permission to run. Do not use it.")
+
 		cleaned_file_name = Path(file_name).name
 		file_path = Path(os.path.join(self.output_path, cleaned_file_name))
 		return file_path
@@ -183,6 +193,9 @@ class Tools:
 			cat models.py
 			cat views.py | grep crypto
 		"""
+		if not self.inspection_path:
+			raise RuntimeError("This tool was not given permission to run. Do not use it.")
+
 		if "\x00" in script:
 			raise ValueError("script contains NUL")
 

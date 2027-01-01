@@ -3,6 +3,7 @@ from mlx_lm.sample_utils import make_sampler
 from mlx_lm.models.cache import make_prompt_cache
 
 from tools import Tools
+from log import Log
 
 class Agent:
 	def __init__(
@@ -10,10 +11,11 @@ class Agent:
 		model_path: str,
 		system_prompt: str,
 		tools: Tools,
+		logger: Log,
     max_steps: int = 20,
 		max_tokens_per_step: int = 8192,
 		reasoning_effort: str = "high",
-		debug_print: bool = True,
+		debug_print: bool = False,
 	):
 		self.model_path = model_path
 		self.max_steps = max_steps
@@ -28,6 +30,7 @@ class Agent:
 		self.prompt_cache = make_prompt_cache(self.model)
 		self.tools = tools.as_dict()
 
+		self.logger = logger
 		self.debug_print = debug_print
 		self.dprint(f"{model_path} agent initialized")
 
@@ -74,18 +77,25 @@ class Agent:
 
 			text, finish_reason = self.generate_text(prompt)
 
-			self.dprint(f"\n{text}\n")	
+			self.dprint(f"\n{text}\n")
+			self.logger.out(f"\n{"="*10}\n{text}\n{"="*10}\n")
 
 			if finish_reason == "length":
 				raise RuntimeError("generation hit token cap!")
 
-			if start_tool := text.find(self.tokenizer.tool_call_start) >= 0:
+			tool_called = False
+			pos = 0
+
+			while (start_tool := text.find(self.tokenizer.tool_call_start, pos)) >= 0:
+				tool_called = True
 				start_tool += len(self.tokenizer.tool_call_start)
-				end_tool = text.find(self.tokenizer.tool_call_end)
+				end_tool = text.find(self.tokenizer.tool_call_end, start_tool)
 				tool_call = self.tokenizer.tool_parser(text[start_tool:end_tool].strip())
+				pos = end_tool + len(self.tokenizer.tool_call_end)
 
 				try:
 					self.dprint(f"tool call: {tool_call["name"]}")
+					self.logger.out(f"\n{"-"*10}\ntool call:\n{tool_call["name"]}\n{tool_call["arguments"]}\n{"-"*10}\n")
 					tool_result = self.tools[tool_call["name"]](**tool_call["arguments"])
 				except Exception as e:
 					failure_message = f"tool call failed: {type(e).__name__}: {str(e)}"
@@ -95,12 +105,14 @@ class Agent:
 					)
 
 					self.dprint(failure_message)
+					self.logger.out(failure_message)
 					continue
 
 				messages.append(
 					{"role": "tool", "name": tool_call["name"], "content": tool_result}
 				)
-			else:
+
+			if not tool_called:
 				return text
 
 		return "[stopped after max steps reached]"
@@ -109,10 +121,13 @@ class Agent:
 if __name__ == "__main__":
 	import sys
 	tools = Tools(inspection_path=sys.argv[1])
+	logger = Log("test.log")
 	agent = Agent(
 						"models/Qwen3.8-27B-4bit", 
 						"You are an agent, accomplish the given task with minimal steps, use a single tool call per step, and end with a final minimal text answer without any tool calls.", 
-						tools
+						tools,
+						logger,
+						reasoning_effort="medium"
 					)
 
 	agent.run_task("List the items in base directory.")

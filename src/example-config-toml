@@ -1,0 +1,7 @@
+app-env-path = "prompts/my-app-env.txt"
+plan-model = "models/Qwen4-35B-A3B-Cyber-MLX-6bit"
+work-model = None
+summ-model = "models/Qwen4-35B-A3B-Cyber-MLX-4bit"
+inspect-path = "../../path/to/my/repo"
+output-path = "my-app-out"
+log-path = "my-app.log"

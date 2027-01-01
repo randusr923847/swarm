@@ -19,7 +19,9 @@ Recommended to use Mac with 64GB+ memory.
 Install models in a `src/models` directory.
 
 Add a text file with a brief description of the app you are analyzing and its environment.
+
+Copy `src/example-config-toml` to a `.toml` file and add your paths.`
 ```shell
 cd src
-uv run swarm/swarm.py path/to/app-repo path/to/output-dir path/to/app-env-info.txt
+uv run swarm/swarm.py path/to/config-file.toml
 ```

@@ -16,3 +16,5 @@ model_test.py
 .DS_Store
 
 *-out/
+*.toml
+*.log
